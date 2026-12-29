@@ -34,7 +34,7 @@ summary{cursor:pointer;color:var(--gold)}
   <h1>كل سنة وإنتِ طيبة يا فيوري</h1>
   <p>عيد ميلادك وأول يوم في السنة. سنتي بتبدا بيك.</p>
   <h2>اسمعيني</h2>
-  <audio controls src="voice.mp3"></audio>
+  <audio controls></audio>
   <h2>صورنا</h2>
   <div id="photos"></div>
   <h2>افتحيني لمّا…</h2>
@@ -44,22 +44,24 @@ summary{cursor:pointer;color:var(--gold)}
 </main>
 
 <script>
-// الصور: اسم الملف والكلام البيظهر تحتو
-const photos = [
-  ["1.jpg", "اكتب ذكرى الصورة الأولى"],
-  ["2.jpg", "اكتب ذكرى الصورة التانية"],
-  ["3.jpg", "اكتب ذكرى الصورة التالتة"]
-];
 const openAt = new Date("2027-01-01T00:00:00+02:00");
 
-for (const [file, text] of photos) {
-  const f = document.createElement("figure");
-  const i = new Image(); i.src = file; i.alt = text;
-  i.onerror = () => f.remove();
-  const c = document.createElement("figcaption"); c.textContent = text;
-  f.append(i, c);
-  document.getElementById("photos").append(f);
-}
+// يعرض أي صورة أو تسجيل مرفوع في المستودع
+fetch("https://api.github.com/repos/Darsh-max-del/Fiori-/contents/")
+  .then(r => r.json())
+  .then(files => {
+    for (const { name } of files) {
+      const url = encodeURIComponent(name);
+      if (/\.(jpe?g|png|webp|gif)$/i.test(name)) {
+        const i = new Image(); i.src = url; i.alt = "صورتنا";
+        const f = document.createElement("figure");
+        f.append(i);
+        document.getElementById("photos").append(f);
+      } else if (/\.(m4a|mp3|aac|wav)$/i.test(name)) {
+        document.querySelector("audio").src = url;
+      }
+    }
+  });
 
 // للتجربة قبل الموعد: أضف ‎?test في آخر الرابط
 function tick() {
