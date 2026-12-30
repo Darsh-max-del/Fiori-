@@ -36,9 +36,13 @@ details{border:1px solid var(--gold)}
 @keyframes puff{25%{opacity:.35}to{transform:translateY(-55vh) scale(2.2);opacity:0}}
 .spark{width:7px;height:7px;border-radius:50%;animation:boom 1.3s ease-out forwards}
 @keyframes boom{to{transform:translate(var(--x),var(--y));opacity:0}}
+/* خلفية الكلمات */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:var(--gold);opacity:.16;font-family:"Aref Ruqaa",serif}
+#bg span{position:absolute;white-space:nowrap}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <div id="wait">
   <div class="ring"></div>
   <h1>فيوري</h1>
@@ -114,6 +118,21 @@ function slide() {
   current++;
 }
 setInterval(slide, 3500);
+
+// الكلمات والقلوب الثابتة
+const words = ["بحبك","♥","للأبد","Forever","♡","أجمل يوم ١/١","I love you","♥","إنتِ دنيتي","My Fiori","♡","Happy Birthday","يا روحي","♥","Always you","فيوري","♡","You & Me"];
+words.forEach((w, i) => {
+  const e = document.createElement("span");
+  e.textContent = w;
+  e.dir = "auto";
+  Object.assign(e.style, {
+    top: Math.floor(i/2)*11 + (i%2)*4 + 2 + "%",
+    [i%2 ? "right" : "left"]: 3 + (i*7)%18 + "%",
+    fontSize: 20 + (i*5)%16 + "px",
+    transform: `rotate(${(i%5-2)*8}deg)`
+  });
+  document.getElementById("bg").append(e);
+});
 
 // للتجربة قبل الموعد: أضف ‎?test في آخر الرابط
 function tick() {
