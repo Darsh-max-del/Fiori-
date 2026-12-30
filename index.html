@@ -20,6 +20,22 @@ img{width:100%;border-radius:120px 120px 8px 8px}
 details{background:var(--panel);border-radius:10px;padding:14px;margin:10px 0}
 summary{cursor:pointer;color:var(--gold)}
 [hidden]{display:none}
+/* الاحتفال */
+#photos{position:relative;height:460px;max-height:75vh}
+#photos figure{position:absolute;inset:0;margin:0;opacity:0;transform:scale(.9) rotate(-2deg);transition:1s}
+#photos figure.on{opacity:1;transform:none}
+#photos img{box-sizing:border-box;height:100%;object-fit:contain;background:var(--panel);border:4px double var(--gold);border-radius:24px;padding:8px}
+details{border:1px solid var(--gold)}
+#gift.show>*{animation:up 1s 4s both}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.fx{position:fixed;pointer-events:none;z-index:5}
+.balloon{bottom:-90px;width:54px;height:68px;border-radius:50%;animation:fly 6s ease-in forwards}
+.balloon:after{content:"";position:absolute;top:100%;left:50%;height:50px;border-left:1px solid var(--text)}
+@keyframes fly{to{transform:translateY(-125vh)}}
+.smoke{bottom:-60px;width:180px;height:180px;border-radius:50%;background:#fff;filter:blur(40px);opacity:0;animation:puff 4s ease-out}
+@keyframes puff{25%{opacity:.35}to{transform:translateY(-55vh) scale(2.2);opacity:0}}
+.spark{width:7px;height:7px;border-radius:50%;animation:boom 1.3s ease-out forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y));opacity:0}}
 </style>
 </head>
 <body>
@@ -57,11 +73,47 @@ fetch("https://api.github.com/repos/Darsh-max-del/Fiori-/contents/")
         const f = document.createElement("figure");
         f.append(i);
         document.getElementById("photos").append(f);
+        if (document.querySelectorAll("#photos figure").length === 1) slide();
       } else if (/\.(m4a|mp3|aac|wav)$/i.test(name)) {
         document.querySelector("audio").src = url;
       }
     }
   });
+
+const colors = ["#e8bd6a","#ff6f91","#7ad7f0","#b388ff","#ff9671"];
+const pick = () => colors[Math.random()*colors.length|0];
+function fx(cls, styles, life) {
+  const e = document.createElement("div");
+  e.className = "fx " + cls;
+  Object.assign(e.style, styles);
+  for (const k of ["--x","--y"]) if (styles[k]) e.style.setProperty(k, styles[k]);
+  document.body.append(e);
+  setTimeout(() => e.remove(), life);
+}
+function celebrate() {
+  document.getElementById("gift").classList.add("show");
+  for (let i = 0; i < 18; i++)
+    fx("balloon", {left: Math.random()*88+"vw", background: pick(), animationDelay: Math.random()*1.5+"s"}, 8000);
+  for (let i = 0; i < 6; i++)
+    fx("smoke", {left: (i*20-15)+"vw"}, 4200);
+  for (let n = 0; n < 8; n++) setTimeout(() => {
+    const x = 15+Math.random()*70, y = 10+Math.random()*45, c = pick();
+    for (let i = 0; i < 28; i++) {
+      const a = i/28*2*Math.PI, r = 60+Math.random()*60;
+      fx("spark", {left: x+"vw", top: y+"vh", background: c,
+        "--x": Math.cos(a)*r+"px", "--y": Math.sin(a)*r+"px"}, 1400);
+    }
+  }, 500+n*450);
+}
+
+// الصور بتتبدل براها
+let current = 0;
+function slide() {
+  const f = document.querySelectorAll("#photos figure");
+  f.forEach((e, i) => e.classList.toggle("on", i === current % f.length));
+  current++;
+}
+setInterval(slide, 3500);
 
 // للتجربة قبل الموعد: أضف ‎?test في آخر الرابط
 function tick() {
@@ -69,6 +121,7 @@ function tick() {
   if (left <= 0 || location.search === "?test") {
     document.getElementById("wait").hidden = true;
     document.getElementById("gift").hidden = false;
+    celebrate();
     return;
   }
   const s = Math.floor(left / 1000);
